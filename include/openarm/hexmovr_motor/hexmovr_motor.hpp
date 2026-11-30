@@ -66,6 +66,11 @@ public:
     const MITLimits& get_mit_limits() const { return mit_limits_; }
     const MotorState& get_state() const { return state_; }
 
+    // Mark the cached state stale before issuing a new read request.  The
+    // hardware layer uses this to distinguish a fresh CAN response from a
+    // value left over from a previous cycle.
+    void invalidate_state() { state_.valid = false; }
+
     double get_position() const { return state_.position_rad; }
     double get_velocity() const { return state_.velocity_rad_s; }
     double get_torque() const { return state_.torque_nm; }

@@ -22,7 +22,7 @@ allowing you to control DAMIAO motors through SocketCAN.
 
 from .openarm_can import *
 
-__version__ = "1.2.9"
+__version__ = "1.4.0"
 __author__ = "Enactic, Inc."
 
 # Direct export of C++ classes - no wrappers
@@ -39,6 +39,15 @@ __all__ = [
     "CanFrame",
     "CanFdFrame",
     "MITParam",
+    "HexmovrMITParam",
+    "HexmovrMITLimits",
+    "HexmovrMotorState",
+    "HexmovrMotor",
+    "HexmovrCANPacket",
+    "HexmovrStatusResult",
+    "HexmovrCanPacketEncoder",
+    "HexmovrCanPacketDecoder",
+    "HexmovrDeviceCollection",
 
     # Main C++ classes (1:1 mapping)
     "Motor",

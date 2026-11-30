@@ -67,6 +67,12 @@ void HexmovrDeviceCollection::clear_error_all() {
     }
 }
 
+void HexmovrDeviceCollection::invalidate_states() {
+    for (auto& motor : motors_) {
+        motor.invalidate_state();
+    }
+}
+
 void HexmovrDeviceCollection::free_one(int i) {
     auto device = devices_.at(i);
     send_command_to_device(device, CanPacketEncoder::create_free_motor_command(device->get_motor()));

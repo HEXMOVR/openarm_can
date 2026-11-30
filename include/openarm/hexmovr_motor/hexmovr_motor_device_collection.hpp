@@ -34,6 +34,7 @@ public:
 
     void clear_error_one(int i);
     void clear_error_all();
+    void invalidate_states();
     void free_one(int i);
     void free_all();
     void set_zero(int i);

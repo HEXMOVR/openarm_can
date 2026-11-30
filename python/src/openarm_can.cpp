@@ -32,10 +32,24 @@
 #include <openarm/damiao_motor/dm_motor_control.hpp>
 #include <openarm/damiao_motor/dm_motor_device.hpp>
 #include <openarm/damiao_motor/dm_motor_device_collection.hpp>
+#include <openarm/hexmovr_motor/hexmovr_motor.hpp>
+#include <openarm/hexmovr_motor/hexmovr_motor_constants.hpp>
+#include <openarm/hexmovr_motor/hexmovr_motor_control.hpp>
+#include <openarm/hexmovr_motor/hexmovr_motor_device_collection.hpp>
 
 using namespace openarm::canbus;
 using namespace openarm::damiao_motor;
 using namespace openarm::can::socket;
+
+using HexmovrMotor = openarm::hexmovr_motor::Motor;
+using HexmovrMotorState = openarm::hexmovr_motor::MotorState;
+using HexmovrMITParam = openarm::hexmovr_motor::MITParam;
+using HexmovrMITLimits = openarm::hexmovr_motor::MITLimits;
+using HexmovrDeviceCollection = openarm::hexmovr_motor::HexmovrDeviceCollection;
+using HexmovrCANPacket = openarm::hexmovr_motor::CANPacket;
+using HexmovrCanPacketEncoder = openarm::hexmovr_motor::CanPacketEncoder;
+using HexmovrCanPacketDecoder = openarm::hexmovr_motor::CanPacketDecoder;
+using HexmovrStatusResult = openarm::hexmovr_motor::StatusResult;
 
 namespace nb = nanobind;
 
@@ -201,6 +215,94 @@ NB_MODULE(openarm_can, m) {
         .def_rw("q", &PosForceParam::q)
         .def_rw("dq", &PosForceParam::dq)
         .def_rw("i", &PosForceParam::i);
+
+    // ============================================================================
+    // HEXMOVR MOTOR NAMESPACE
+    // ============================================================================
+
+    nb::class_<HexmovrMITLimits>(m, "HexmovrMITLimits")
+        .def(nb::init<>())
+        .def_rw("position_max_rad", &HexmovrMITLimits::position_max_rad)
+        .def_rw("velocity_max_rad_s", &HexmovrMITLimits::velocity_max_rad_s)
+        .def_rw("torque_max_nm", &HexmovrMITLimits::torque_max_nm);
+
+    nb::class_<HexmovrMITParam>(m, "HexmovrMITParam")
+        .def(nb::init<>())
+        .def(
+            "__init__",
+            [](HexmovrMITParam* param, double kp, double kd, double q, double dq, double tau) {
+                new (param) HexmovrMITParam{kp, kd, q, dq, tau};
+            },
+            nb::arg("kp"), nb::arg("kd"), nb::arg("q"), nb::arg("dq"), nb::arg("tau"))
+        .def_rw("kp", &HexmovrMITParam::kp)
+        .def_rw("kd", &HexmovrMITParam::kd)
+        .def_rw("q", &HexmovrMITParam::q)
+        .def_rw("dq", &HexmovrMITParam::dq)
+        .def_rw("tau", &HexmovrMITParam::tau);
+
+    nb::class_<HexmovrMotorState>(m, "HexmovrMotorState")
+        .def(nb::init<>())
+        .def_rw("position_rad", &HexmovrMotorState::position_rad)
+        .def_rw("velocity_rad_s", &HexmovrMotorState::velocity_rad_s)
+        .def_rw("torque_nm", &HexmovrMotorState::torque_nm)
+        .def_rw("q_current_a", &HexmovrMotorState::q_current_a)
+        .def_rw("bus_voltage_v", &HexmovrMotorState::bus_voltage_v)
+        .def_rw("bus_current_a", &HexmovrMotorState::bus_current_a)
+        .def_rw("temperature_c", &HexmovrMotorState::temperature_c)
+        .def_rw("fault_code", &HexmovrMotorState::fault_code)
+        .def_rw("valid", &HexmovrMotorState::valid);
+
+    nb::class_<HexmovrCANPacket>(m, "HexmovrCANPacket")
+        .def(nb::init<>())
+        .def_rw("send_can_id", &HexmovrCANPacket::send_can_id)
+        .def_rw("data", &HexmovrCANPacket::data);
+
+    nb::class_<HexmovrStatusResult>(m, "HexmovrStatusResult")
+        .def(nb::init<>())
+        .def_rw("state", &HexmovrStatusResult::state)
+        .def_rw("valid", &HexmovrStatusResult::valid);
+
+    nb::class_<HexmovrMotor>(m, "HexmovrMotor")
+        .def(nb::init<uint32_t, uint32_t, HexmovrMITLimits>(), nb::arg("send_can_id"),
+             nb::arg("recv_can_id"), nb::arg("mit_limits") = HexmovrMITLimits{})
+        .def("get_send_can_id", &HexmovrMotor::get_send_can_id)
+        .def("get_recv_can_id", &HexmovrMotor::get_recv_can_id)
+        .def("get_mit_limits", &HexmovrMotor::get_mit_limits)
+        .def("get_state", &HexmovrMotor::get_state, nb::rv_policy::reference_internal)
+        .def("get_position", &HexmovrMotor::get_position)
+        .def("get_velocity", &HexmovrMotor::get_velocity)
+        .def("get_torque", &HexmovrMotor::get_torque)
+        .def("get_fault_code", &HexmovrMotor::get_fault_code)
+        .def("invalidate_state", &HexmovrMotor::invalidate_state);
+
+    nb::class_<HexmovrCanPacketEncoder>(m, "HexmovrCanPacketEncoder")
+        .def_static("create_mit_control_command", &HexmovrCanPacketEncoder::create_mit_control_command)
+        .def_static("create_read_position_command", &HexmovrCanPacketEncoder::create_read_position_command)
+        .def_static("create_read_status_command", &HexmovrCanPacketEncoder::create_read_status_command)
+        .def_static("create_read_fast_state_command", &HexmovrCanPacketEncoder::create_read_fast_state_command)
+        .def_static("create_clear_error_command", &HexmovrCanPacketEncoder::create_clear_error_command)
+        .def_static("create_free_motor_command", &HexmovrCanPacketEncoder::create_free_motor_command);
+
+    nb::class_<HexmovrCanPacketDecoder>(m, "HexmovrCanPacketDecoder")
+        .def_static("parse_position_data", &HexmovrCanPacketDecoder::parse_position_data)
+        .def_static("parse_status_data", &HexmovrCanPacketDecoder::parse_status_data)
+        .def_static("parse_fast_state_data", &HexmovrCanPacketDecoder::parse_fast_state_data);
+
+    nb::class_<HexmovrDeviceCollection>(m, "HexmovrDeviceCollection")
+        .def(nb::init<CANSocket&>(), nb::arg("can_socket"))
+        .def("init_motor_devices", &HexmovrDeviceCollection::init_motor_devices,
+             nb::arg("send_can_ids"), nb::arg("recv_can_ids"),
+             nb::arg("mit_limits") = std::vector<HexmovrMITLimits>{})
+        .def("clear_error_all", &HexmovrDeviceCollection::clear_error_all)
+        .def("invalidate_states", &HexmovrDeviceCollection::invalidate_states)
+        .def("free_all", &HexmovrDeviceCollection::free_all)
+        .def("read_position_all", &HexmovrDeviceCollection::read_position_all)
+        .def("read_status_all", &HexmovrDeviceCollection::read_status_all)
+        .def("read_fast_state_all", &HexmovrDeviceCollection::read_fast_state_all)
+        .def("read_mit_limits_all", &HexmovrDeviceCollection::read_mit_limits_all)
+        .def("mit_control_all", &HexmovrDeviceCollection::mit_control_all,
+             nb::arg("mit_params"))
+        .def("get_motors", &HexmovrDeviceCollection::get_motors);
 
     // ============================================================================
     // DAMIAO MOTOR NAMESPACE - MAIN CLASSES
@@ -447,8 +549,12 @@ NB_MODULE(openarm_can, m) {
         .def("init_gripper_motor", &OpenArm::init_gripper_motor, nb::arg("motor_type"),
              nb::arg("send_can_id"), nb::arg("recv_can_id"),
              nb::arg("control_mode") = ControlMode::MIT)
+        .def("init_hexmovr_motors", &OpenArm::init_hexmovr_motors,
+             nb::arg("send_can_ids"), nb::arg("recv_can_ids"),
+             nb::arg("mit_limits") = std::vector<HexmovrMITLimits>{})
         .def("get_arm", &OpenArm::get_arm, nb::rv_policy::reference)
         .def("get_gripper", &OpenArm::get_gripper, nb::rv_policy::reference)
+        .def("get_hexmovr", &OpenArm::get_hexmovr, nb::rv_policy::reference)
         .def("get_master_can_device_collection", &OpenArm::get_master_can_device_collection,
              nb::rv_policy::reference)
         .def("enable_all", &OpenArm::enable_all)
