@@ -276,12 +276,18 @@ NB_MODULE(openarm_can, m) {
         .def("invalidate_state", &HexmovrMotor::invalidate_state);
 
     nb::class_<HexmovrCanPacketEncoder>(m, "HexmovrCanPacketEncoder")
-        .def_static("create_mit_control_command", &HexmovrCanPacketEncoder::create_mit_control_command)
-        .def_static("create_read_position_command", &HexmovrCanPacketEncoder::create_read_position_command)
-        .def_static("create_read_status_command", &HexmovrCanPacketEncoder::create_read_status_command)
-        .def_static("create_read_fast_state_command", &HexmovrCanPacketEncoder::create_read_fast_state_command)
-        .def_static("create_clear_error_command", &HexmovrCanPacketEncoder::create_clear_error_command)
-        .def_static("create_free_motor_command", &HexmovrCanPacketEncoder::create_free_motor_command);
+        .def_static("create_mit_control_command",
+                    &HexmovrCanPacketEncoder::create_mit_control_command)
+        .def_static("create_read_position_command",
+                    &HexmovrCanPacketEncoder::create_read_position_command)
+        .def_static("create_read_status_command",
+                    &HexmovrCanPacketEncoder::create_read_status_command)
+        .def_static("create_read_fast_state_command",
+                    &HexmovrCanPacketEncoder::create_read_fast_state_command)
+        .def_static("create_clear_error_command",
+                    &HexmovrCanPacketEncoder::create_clear_error_command)
+        .def_static("create_free_motor_command",
+                    &HexmovrCanPacketEncoder::create_free_motor_command);
 
     nb::class_<HexmovrCanPacketDecoder>(m, "HexmovrCanPacketDecoder")
         .def_static("parse_position_data", &HexmovrCanPacketDecoder::parse_position_data)
@@ -300,8 +306,7 @@ NB_MODULE(openarm_can, m) {
         .def("read_status_all", &HexmovrDeviceCollection::read_status_all)
         .def("read_fast_state_all", &HexmovrDeviceCollection::read_fast_state_all)
         .def("read_mit_limits_all", &HexmovrDeviceCollection::read_mit_limits_all)
-        .def("mit_control_all", &HexmovrDeviceCollection::mit_control_all,
-             nb::arg("mit_params"))
+        .def("mit_control_all", &HexmovrDeviceCollection::mit_control_all, nb::arg("mit_params"))
         .def("get_motors", &HexmovrDeviceCollection::get_motors);
 
     // ============================================================================
@@ -549,9 +554,8 @@ NB_MODULE(openarm_can, m) {
         .def("init_gripper_motor", &OpenArm::init_gripper_motor, nb::arg("motor_type"),
              nb::arg("send_can_id"), nb::arg("recv_can_id"),
              nb::arg("control_mode") = ControlMode::MIT)
-        .def("init_hexmovr_motors", &OpenArm::init_hexmovr_motors,
-             nb::arg("send_can_ids"), nb::arg("recv_can_ids"),
-             nb::arg("mit_limits") = std::vector<HexmovrMITLimits>{})
+        .def("init_hexmovr_motors", &OpenArm::init_hexmovr_motors, nb::arg("send_can_ids"),
+             nb::arg("recv_can_ids"), nb::arg("mit_limits") = std::vector<HexmovrMITLimits>{})
         .def("get_arm", &OpenArm::get_arm, nb::rv_policy::reference)
         .def("get_gripper", &OpenArm::get_gripper, nb::rv_policy::reference)
         .def("get_hexmovr", &OpenArm::get_hexmovr, nb::rv_policy::reference)

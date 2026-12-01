@@ -60,8 +60,8 @@ CANPacket CanPacketEncoder::create_read_can_timeout_command(const Motor& motor) 
     return create_simple_command(motor, Command::CAN_TIMEOUT);
 }
 
-CANPacket CanPacketEncoder::create_write_can_timeout_command(
-    const Motor& motor, const CANTimeoutParam& timeout_param) {
+CANPacket CanPacketEncoder::create_write_can_timeout_command(const Motor& motor,
+                                                             const CANTimeoutParam& timeout_param) {
     std::vector<uint8_t> data = {static_cast<uint8_t>(Command::CAN_TIMEOUT),
                                  static_cast<uint8_t>(timeout_param.enabled ? 0x01 : 0x00)};
     append_uint16_le(data, timeout_param.timeout_ms);
@@ -83,13 +83,14 @@ CANPacket CanPacketEncoder::create_read_control_param_command(const Motor& motor
     return create_simple_command(motor, static_cast<Command>(param));
 }
 
-CANPacket CanPacketEncoder::create_write_control_param_command(const Motor& motor, ControlParam param,
-                                                               double value) {
+CANPacket CanPacketEncoder::create_write_control_param_command(const Motor& motor,
+                                                               ControlParam param, double value) {
     std::vector<uint8_t> data = {static_cast<uint8_t>(param)};
     switch (param) {
         case ControlParam::POSITION_MAX_SPEED:
         case ControlParam::VELOCITY_ACCELERATION:
-            append_uint32_le(data, static_cast<uint32_t>(std::lround(value * RAD_S_TO_RPM * 100.0)));
+            append_uint32_le(data,
+                             static_cast<uint32_t>(std::lround(value * RAD_S_TO_RPM * 100.0)));
             break;
         case ControlParam::MAX_Q_CURRENT:
         case ControlParam::CURRENT_SLOPE:
@@ -126,7 +127,8 @@ CANPacket CanPacketEncoder::create_write_advanced_param_command(const Motor& mot
     switch (param) {
         case AdvancedParam::TRAPEZOID_ACCELERATION:
         case AdvancedParam::TRAPEZOID_DECELERATION:
-            append_uint32_le(data, static_cast<uint32_t>(std::lround(value * RAD_S_TO_RPM * 100.0)));
+            append_uint32_le(data,
+                             static_cast<uint32_t>(std::lround(value * RAD_S_TO_RPM * 100.0)));
             break;
         case AdvancedParam::POSITION_FILTER_BANDWIDTH:
             append_uint16_le(data, static_cast<uint16_t>(std::lround(value)));
@@ -231,12 +233,10 @@ CANPacket CanPacketEncoder::create_mit_control_command(const Motor& motor,
         double_to_uint(mit_param.tau, -limits.torque_max_nm, limits.torque_max_nm, 12);
 
     return {mit_command_id(motor.get_send_can_id()),
-            {static_cast<uint8_t>((q_uint >> 8) & 0xFF),
-             static_cast<uint8_t>(q_uint & 0xFF),
+            {static_cast<uint8_t>((q_uint >> 8) & 0xFF), static_cast<uint8_t>(q_uint & 0xFF),
              static_cast<uint8_t>((dq_uint >> 4) & 0xFF),
              static_cast<uint8_t>(((dq_uint & 0xF) << 4) | ((kp_uint >> 8) & 0xF)),
-             static_cast<uint8_t>(kp_uint & 0xFF),
-             static_cast<uint8_t>((kd_uint >> 4) & 0xFF),
+             static_cast<uint8_t>(kp_uint & 0xFF), static_cast<uint8_t>((kd_uint >> 4) & 0xFF),
              static_cast<uint8_t>(((kd_uint & 0xF) << 4) | ((tau_uint >> 8) & 0xF)),
              static_cast<uint8_t>(tau_uint & 0xFF)}};
 }
@@ -364,8 +364,7 @@ StatusResult CanPacketDecoder::parse_packet(const Motor& motor, const std::vecto
                     state.current_slope_a_s = result.state.current_slope_a_s;
                     break;
                 case ControlParam::VELOCITY_ACCELERATION:
-                    state.velocity_acceleration_rad_s2 =
-                        result.state.velocity_acceleration_rad_s2;
+                    state.velocity_acceleration_rad_s2 = result.state.velocity_acceleration_rad_s2;
                     break;
                 case ControlParam::POSITION_KP:
                     state.position_kp = result.state.position_kp;
@@ -512,8 +511,8 @@ StatusResult CanPacketDecoder::parse_can_timeout_data(const std::vector<uint8_t>
 StatusResult CanPacketDecoder::parse_brake_data(const std::vector<uint8_t>& data) {
     if (data.size() < 2) return {{}, false};
     MotorState state;
-    state.brake_state = data[1] == static_cast<uint8_t>(BrakeState::CLOSED) ? BrakeState::CLOSED
-                                                                            : BrakeState::OPEN;
+    state.brake_state =
+        data[1] == static_cast<uint8_t>(BrakeState::CLOSED) ? BrakeState::CLOSED : BrakeState::OPEN;
     state.valid = true;
     return {state, true};
 }
@@ -662,13 +661,11 @@ StatusResult CanPacketDecoder::parse_mit_state_data(const Motor& motor,
 }
 
 uint16_t CanPacketDecoder::read_uint16_le(const std::vector<uint8_t>& data, size_t offset) {
-    return static_cast<uint16_t>(data[offset]) |
-           (static_cast<uint16_t>(data[offset + 1]) << 8);
+    return static_cast<uint16_t>(data[offset]) | (static_cast<uint16_t>(data[offset + 1]) << 8);
 }
 
 uint32_t CanPacketDecoder::read_uint32_le(const std::vector<uint8_t>& data, size_t offset) {
-    return static_cast<uint32_t>(data[offset]) |
-           (static_cast<uint32_t>(data[offset + 1]) << 8) |
+    return static_cast<uint32_t>(data[offset]) | (static_cast<uint32_t>(data[offset + 1]) << 8) |
            (static_cast<uint32_t>(data[offset + 2]) << 16) |
            (static_cast<uint32_t>(data[offset + 3]) << 24);
 }

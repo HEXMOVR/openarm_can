@@ -48,9 +48,8 @@ void HexmovrDeviceCollection::init_motor_devices(const std::vector<uint32_t>& se
     for (size_t i = 0; i < send_can_ids.size(); ++i) {
         MITLimits limits = mit_limits.empty() ? MITLimits{} : mit_limits[i];
         motors_.emplace_back(send_can_ids[i], recv_can_ids[i], limits);
-        auto device =
-            std::make_shared<HexmovrCANDevice>(motors_.back(), CAN_SFF_MASK,
-                                               can_socket_.is_canfd_enabled());
+        auto device = std::make_shared<HexmovrCANDevice>(motors_.back(), CAN_SFF_MASK,
+                                                         can_socket_.is_canfd_enabled());
         devices_.push_back(device);
         device_collection_->add_device(device);
     }
@@ -58,12 +57,14 @@ void HexmovrDeviceCollection::init_motor_devices(const std::vector<uint32_t>& se
 
 void HexmovrDeviceCollection::clear_error_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_clear_error_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_clear_error_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::clear_error_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_clear_error_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_clear_error_command(device->get_motor()));
     }
 }
 
@@ -75,12 +76,14 @@ void HexmovrDeviceCollection::invalidate_states() {
 
 void HexmovrDeviceCollection::free_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_free_motor_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_free_motor_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::free_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_free_motor_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_free_motor_command(device->get_motor()));
     }
 }
 
@@ -91,51 +94,60 @@ void HexmovrDeviceCollection::set_zero(int i) {
 
 void HexmovrDeviceCollection::set_zero_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_set_zero_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_set_zero_command(device->get_motor()));
     }
 }
 
 void HexmovrDeviceCollection::read_current_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_read_current_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_read_current_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::read_current_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_read_current_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_read_current_command(device->get_motor()));
     }
 }
 
 void HexmovrDeviceCollection::read_velocity_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_read_velocity_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_read_velocity_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::read_velocity_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_read_velocity_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_read_velocity_command(device->get_motor()));
     }
 }
 
 void HexmovrDeviceCollection::read_position_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_read_position_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_read_position_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::read_position_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_read_position_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_read_position_command(device->get_motor()));
     }
 }
 
 void HexmovrDeviceCollection::read_version_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_read_version_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_read_version_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::read_version_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_read_version_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_read_version_command(device->get_motor()));
     }
 }
 
@@ -147,8 +159,8 @@ void HexmovrDeviceCollection::read_motor_param_one(int i) {
 
 void HexmovrDeviceCollection::read_motor_param_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device,
-                               CanPacketEncoder::create_read_motor_param_command(device->get_motor()));
+        send_command_to_device(
+            device, CanPacketEncoder::create_read_motor_param_command(device->get_motor()));
     }
 }
 
@@ -160,8 +172,8 @@ void HexmovrDeviceCollection::read_control_param_one(int i, ControlParam param) 
 
 void HexmovrDeviceCollection::read_control_param_all(ControlParam param) {
     for (auto& device : devices_) {
-        send_command_to_device(
-            device, CanPacketEncoder::create_read_control_param_command(device->get_motor(), param));
+        send_command_to_device(device, CanPacketEncoder::create_read_control_param_command(
+                                           device->get_motor(), param));
     }
 }
 
@@ -203,14 +215,14 @@ void HexmovrDeviceCollection::write_control_param_all(ControlParam param,
 
 void HexmovrDeviceCollection::read_device_address_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device,
-                           CanPacketEncoder::create_read_device_address_command(device->get_motor()));
+    send_command_to_device(
+        device, CanPacketEncoder::create_read_device_address_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::read_device_address_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device,
-                               CanPacketEncoder::create_read_device_address_command(device->get_motor()));
+        send_command_to_device(
+            device, CanPacketEncoder::create_read_device_address_command(device->get_motor()));
     }
 }
 
@@ -228,8 +240,8 @@ void HexmovrDeviceCollection::read_mit_limits_one(int i) {
 
 void HexmovrDeviceCollection::read_mit_limits_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device,
-                               CanPacketEncoder::create_read_mit_limits_command(device->get_motor()));
+        send_command_to_device(
+            device, CanPacketEncoder::create_read_mit_limits_command(device->get_motor()));
     }
 }
 
@@ -254,8 +266,8 @@ void HexmovrDeviceCollection::read_mit_state_one(int i) {
 
 void HexmovrDeviceCollection::read_mit_state_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device,
-                               CanPacketEncoder::create_read_mit_state_command(device->get_motor()));
+        send_command_to_device(
+            device, CanPacketEncoder::create_read_mit_state_command(device->get_motor()));
     }
 }
 
@@ -267,8 +279,8 @@ void HexmovrDeviceCollection::read_advanced_param_one(int i, AdvancedParam param
 
 void HexmovrDeviceCollection::read_advanced_param_all(AdvancedParam param) {
     for (auto& device : devices_) {
-        send_command_to_device(
-            device, CanPacketEncoder::create_read_advanced_param_command(device->get_motor(), param));
+        send_command_to_device(device, CanPacketEncoder::create_read_advanced_param_command(
+                                           device->get_motor(), param));
     }
 }
 
@@ -304,12 +316,14 @@ void HexmovrDeviceCollection::write_advanced_param_all(AdvancedParam param,
 
 void HexmovrDeviceCollection::read_status_one(int i) {
     auto device = devices_.at(i);
-    send_command_to_device(device, CanPacketEncoder::create_read_status_command(device->get_motor()));
+    send_command_to_device(device,
+                           CanPacketEncoder::create_read_status_command(device->get_motor()));
 }
 
 void HexmovrDeviceCollection::read_status_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device, CanPacketEncoder::create_read_status_command(device->get_motor()));
+        send_command_to_device(device,
+                               CanPacketEncoder::create_read_status_command(device->get_motor()));
     }
 }
 
@@ -321,8 +335,8 @@ void HexmovrDeviceCollection::read_fast_state_one(int i) {
 
 void HexmovrDeviceCollection::read_fast_state_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device,
-                               CanPacketEncoder::create_read_fast_state_command(device->get_motor()));
+        send_command_to_device(
+            device, CanPacketEncoder::create_read_fast_state_command(device->get_motor()));
     }
 }
 
@@ -334,16 +348,15 @@ void HexmovrDeviceCollection::read_can_timeout_one(int i) {
 
 void HexmovrDeviceCollection::read_can_timeout_all() {
     for (auto& device : devices_) {
-        send_command_to_device(device,
-                               CanPacketEncoder::create_read_can_timeout_command(device->get_motor()));
+        send_command_to_device(
+            device, CanPacketEncoder::create_read_can_timeout_command(device->get_motor()));
     }
 }
 
-void HexmovrDeviceCollection::write_can_timeout_one(int i,
-                                                    const CANTimeoutParam& timeout_param) {
+void HexmovrDeviceCollection::write_can_timeout_one(int i, const CANTimeoutParam& timeout_param) {
     auto device = devices_.at(i);
-    send_command_to_device(
-        device, CanPacketEncoder::create_write_can_timeout_command(device->get_motor(), timeout_param));
+    send_command_to_device(device, CanPacketEncoder::create_write_can_timeout_command(
+                                       device->get_motor(), timeout_param));
 }
 
 void HexmovrDeviceCollection::write_can_timeout_all(
@@ -356,8 +369,8 @@ void HexmovrDeviceCollection::write_can_timeout_all(
 
 void HexmovrDeviceCollection::brake_control_one(int i, BrakeCommand command) {
     auto device = devices_.at(i);
-    send_command_to_device(device,
-                           CanPacketEncoder::create_brake_control_command(device->get_motor(), command));
+    send_command_to_device(
+        device, CanPacketEncoder::create_brake_control_command(device->get_motor(), command));
 }
 
 void HexmovrDeviceCollection::brake_control_all(BrakeCommand command) {
@@ -370,14 +383,12 @@ void HexmovrDeviceCollection::read_brake_state_one(int i) {
     brake_control_one(i, BrakeCommand::READ);
 }
 
-void HexmovrDeviceCollection::read_brake_state_all() {
-    brake_control_all(BrakeCommand::READ);
-}
+void HexmovrDeviceCollection::read_brake_state_all() { brake_control_all(BrakeCommand::READ); }
 
 void HexmovrDeviceCollection::current_control_one(int i, double current_a) {
     auto device = devices_.at(i);
-    send_command_to_device(device,
-                           CanPacketEncoder::create_current_control_command(device->get_motor(), current_a));
+    send_command_to_device(
+        device, CanPacketEncoder::create_current_control_command(device->get_motor(), current_a));
 }
 
 void HexmovrDeviceCollection::current_control_all(const std::vector<double>& currents_a) {
@@ -389,8 +400,8 @@ void HexmovrDeviceCollection::current_control_all(const std::vector<double>& cur
 
 void HexmovrDeviceCollection::velocity_control_one(int i, double velocity_rad_s) {
     auto device = devices_.at(i);
-    send_command_to_device(
-        device, CanPacketEncoder::create_velocity_control_command(device->get_motor(), velocity_rad_s));
+    send_command_to_device(device, CanPacketEncoder::create_velocity_control_command(
+                                       device->get_motor(), velocity_rad_s));
 }
 
 void HexmovrDeviceCollection::velocity_control_all(const std::vector<double>& velocities_rad_s) {
@@ -406,7 +417,8 @@ void HexmovrDeviceCollection::absolute_position_control_one(int i, double positi
                                        device->get_motor(), position_rad));
 }
 
-void HexmovrDeviceCollection::absolute_position_control_all(const std::vector<double>& positions_rad) {
+void HexmovrDeviceCollection::absolute_position_control_all(
+    const std::vector<double>& positions_rad) {
     validate_count(devices_.size(), positions_rad.size(), "absolute position");
     for (size_t i = 0; i < positions_rad.size(); ++i) {
         absolute_position_control_one(static_cast<int>(i), positions_rad[i]);
@@ -419,7 +431,8 @@ void HexmovrDeviceCollection::relative_position_control_one(int i, double positi
                                        device->get_motor(), position_rad));
 }
 
-void HexmovrDeviceCollection::relative_position_control_all(const std::vector<double>& positions_rad) {
+void HexmovrDeviceCollection::relative_position_control_all(
+    const std::vector<double>& positions_rad) {
     validate_count(devices_.size(), positions_rad.size(), "relative position");
     for (size_t i = 0; i < positions_rad.size(); ++i) {
         relative_position_control_one(static_cast<int>(i), positions_rad[i]);
@@ -427,7 +440,7 @@ void HexmovrDeviceCollection::relative_position_control_all(const std::vector<do
 }
 
 void HexmovrDeviceCollection::trapezoid_position_control_one(int i, PositionType type,
-                                                            double position_rad) {
+                                                             double position_rad) {
     auto device = devices_.at(i);
     send_command_to_device(device, CanPacketEncoder::create_trapezoid_position_command(
                                        device->get_motor(), type, position_rad));
@@ -442,8 +455,8 @@ void HexmovrDeviceCollection::position_filter_control_one(int i, PositionType ty
 
 void HexmovrDeviceCollection::mit_control_one(int i, const MITParam& mit_param) {
     auto device = devices_.at(i);
-    send_command_to_device(device,
-                           CanPacketEncoder::create_mit_control_command(device->get_motor(), mit_param));
+    send_command_to_device(
+        device, CanPacketEncoder::create_mit_control_command(device->get_motor(), mit_param));
 }
 
 void HexmovrDeviceCollection::mit_control_all(const std::vector<MITParam>& mit_params) {

@@ -20,8 +20,7 @@ namespace openarm::hexmovr_motor {
 namespace {
 
 uint16_t read_uint16_le(const std::vector<uint8_t>& data, size_t offset) {
-    return static_cast<uint16_t>(data[offset]) |
-           (static_cast<uint16_t>(data[offset + 1]) << 8);
+    return static_cast<uint16_t>(data[offset]) | (static_cast<uint16_t>(data[offset + 1]) << 8);
 }
 
 void update_mit_limits_from_data(Motor& motor, const std::vector<uint8_t>& data) {

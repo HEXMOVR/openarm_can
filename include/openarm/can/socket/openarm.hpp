@@ -78,7 +78,8 @@ private:
     std::unique_ptr<canbus::CANDeviceCollection> master_can_device_collection_;
     std::vector<damiao_motor::DMDeviceCollection*> sub_dm_device_collections_;
     void register_dm_device_collection(damiao_motor::DMDeviceCollection& device_collection);
-    void register_hexmovr_device_collection(hexmovr_motor::HexmovrDeviceCollection& device_collection);
+    void register_hexmovr_device_collection(
+        hexmovr_motor::HexmovrDeviceCollection& device_collection);
 };
 
 }  // namespace openarm::can::socket

@@ -63,7 +63,8 @@ public:
     static CANPacket create_write_control_param_command(const Motor& motor, ControlParam param,
                                                         double value);
     static CANPacket create_read_device_address_command(const Motor& motor);
-    static CANPacket create_write_device_address_command(const Motor& motor, uint8_t device_address);
+    static CANPacket create_write_device_address_command(const Motor& motor,
+                                                         uint8_t device_address);
     static CANPacket create_read_advanced_param_command(const Motor& motor, AdvancedParam param);
     static CANPacket create_write_advanced_param_command(const Motor& motor, AdvancedParam param,
                                                          double value);
@@ -105,9 +106,11 @@ public:
     static StatusResult parse_can_timeout_data(const std::vector<uint8_t>& data);
     static StatusResult parse_brake_data(const std::vector<uint8_t>& data);
     static StatusResult parse_motor_param_data(const std::vector<uint8_t>& data);
-    static StatusResult parse_control_param_data(ControlParam param, const std::vector<uint8_t>& data);
+    static StatusResult parse_control_param_data(ControlParam param,
+                                                 const std::vector<uint8_t>& data);
     static StatusResult parse_device_address_data(const std::vector<uint8_t>& data);
-    static StatusResult parse_advanced_param_data(AdvancedParam param, const std::vector<uint8_t>& data);
+    static StatusResult parse_advanced_param_data(AdvancedParam param,
+                                                  const std::vector<uint8_t>& data);
     static StatusResult parse_status_data(const std::vector<uint8_t>& data);
     static StatusResult parse_fast_state_data(const std::vector<uint8_t>& data);
     static StatusResult parse_position_data(const std::vector<uint8_t>& data);

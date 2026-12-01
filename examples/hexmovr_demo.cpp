@@ -30,13 +30,9 @@ uint32_t parse_id(const std::string& value) {
     return static_cast<uint32_t>(std::stoul(value, nullptr, 0));
 }
 
-double parse_double(const std::string& value) {
-    return std::stod(value);
-}
+double parse_double(const std::string& value) { return std::stod(value); }
 
-int parse_int(const std::string& value) {
-    return std::stoi(value);
-}
+int parse_int(const std::string& value) { return std::stoi(value); }
 
 const char* brake_state_name(openarm::hexmovr_motor::BrakeState state) {
     switch (state) {
@@ -113,7 +109,8 @@ void validate_advanced_param_value(openarm::hexmovr_motor::AdvancedParam param, 
         case AdvancedParam::TRAPEZOID_ACCELERATION:
         case AdvancedParam::TRAPEZOID_DECELERATION:
             if (value < 0.0 || value > 100.0) {
-                throw std::invalid_argument("trapezoid acceleration/deceleration must be in [0, 100] rad/s^2.");
+                throw std::invalid_argument(
+                    "trapezoid acceleration/deceleration must be in [0, 100] rad/s^2.");
             }
             break;
         case AdvancedParam::POSITION_FILTER_BANDWIDTH:
@@ -161,23 +158,22 @@ void print_state(const openarm::hexmovr_motor::Motor& motor) {
     std::cout << "  run mode: " << static_cast<int>(state.run_mode) << "\n";
     std::cout << "  fault code: 0x" << std::hex << static_cast<int>(state.fault_code) << std::dec
               << "\n";
-    std::cout << "  CAN timeout: " << (state.can_timeout_enabled ? "enabled" : "disabled")
-              << ", " << state.can_timeout_ms << " ms"
-              << ", action_flags=0x" << std::hex
-              << static_cast<int>(state.can_timeout_action_flags) << std::dec << "\n";
+    std::cout << "  CAN timeout: " << (state.can_timeout_enabled ? "enabled" : "disabled") << ", "
+              << state.can_timeout_ms << " ms"
+              << ", action_flags=0x" << std::hex << static_cast<int>(state.can_timeout_action_flags)
+              << std::dec << "\n";
     std::cout << "  brake: " << brake_state_name(state.brake_state) << "\n";
-    std::cout << "  versions: boot=" << state.boot_version << ", software="
-              << state.software_version << ", hardware=" << state.hardware_version
+    std::cout << "  versions: boot=" << state.boot_version
+              << ", software=" << state.software_version << ", hardware=" << state.hardware_version
               << ", can=" << static_cast<int>(state.can_protocol_version) << "\n";
     std::cout << "  torque constant: " << state.torque_constant_nm_per_a << " Nm/A\n";
     std::cout << "  control params: pos_max_speed=" << state.position_max_speed_rad_s
               << " rad/s, max_q_current=" << state.max_q_current_a
               << " A, current_slope=" << state.current_slope_a_s
-              << " A/s, velocity_accel=" << state.velocity_acceleration_rad_s2
-              << " rad/s^2\n";
-    std::cout << "  PID: position_kp=" << state.position_kp << ", position_ki="
-              << state.position_ki << ", velocity_kp=" << state.velocity_kp
-              << ", velocity_ki=" << state.velocity_ki << "\n";
+              << " A/s, velocity_accel=" << state.velocity_acceleration_rad_s2 << " rad/s^2\n";
+    std::cout << "  PID: position_kp=" << state.position_kp << ", position_ki=" << state.position_ki
+              << ", velocity_kp=" << state.velocity_kp << ", velocity_ki=" << state.velocity_ki
+              << "\n";
     std::cout << "  advanced params: trap_accel=" << state.trapezoid_acceleration_rad_s2
               << " rad/s^2, trap_decel=" << state.trapezoid_deceleration_rad_s2
               << " rad/s^2, filter_bandwidth=" << state.position_filter_bandwidth_hz
@@ -455,7 +451,8 @@ int main(int argc, char** argv) {
 
             std::cout << "Requesting status after current control..." << std::endl;
             motors.read_status_all();
-            int status_after_frames = receive_frames(socket, motors.get_device_collection(), 100000);
+            int status_after_frames =
+                receive_frames(socket, motors.get_device_collection(), 100000);
             std::cout << "Status after current control received " << status_after_frames
                       << " frame(s)." << std::endl;
             received = status_before_frames + current_frames + status_after_frames;
@@ -487,8 +484,7 @@ int main(int argc, char** argv) {
 
             std::cout << "Requesting fast state after velocity command..." << std::endl;
             motors.read_fast_state_all();
-            int fast_state_frames =
-                receive_frames(socket, motors.get_device_collection(), 100000);
+            int fast_state_frames = receive_frames(socket, motors.get_device_collection(), 100000);
             received = velocity_frames + fast_state_frames;
         } else if (command == "relative-position") {
             if (argc != 5) {
@@ -512,8 +508,7 @@ int main(int argc, char** argv) {
 
             std::cout << "Requesting fast state after relative position command..." << std::endl;
             motors.read_fast_state_all();
-            int fast_state_frames =
-                receive_frames(socket, motors.get_device_collection(), 100000);
+            int fast_state_frames = receive_frames(socket, motors.get_device_collection(), 100000);
             received = position_frames + fast_state_frames;
         } else if (command == "trapezoid-relative") {
             if (argc != 5) {
@@ -523,19 +518,19 @@ int main(int argc, char** argv) {
 
             double position_rad = parse_double(argv[4]);
             if (position_rad < -0.2 || position_rad > 0.2) {
-                throw std::invalid_argument("trapezoid relative position rad must be in [-0.2, 0.2].");
+                throw std::invalid_argument(
+                    "trapezoid relative position rad must be in [-0.2, 0.2].");
             }
 
-            std::cout << "Sending trapezoid relative position command: " << position_rad << " rad..."
-                      << std::endl;
-            motors.trapezoid_position_control_one(
-                0, openarm::hexmovr_motor::PositionType::RELATIVE, position_rad);
+            std::cout << "Sending trapezoid relative position command: " << position_rad
+                      << " rad..." << std::endl;
+            motors.trapezoid_position_control_one(0, openarm::hexmovr_motor::PositionType::RELATIVE,
+                                                  position_rad);
             int position_frames = receive_frames(socket, motors.get_device_collection(), 100000);
 
             std::this_thread::sleep_for(std::chrono::milliseconds(300));
             motors.read_fast_state_all();
-            int fast_state_frames =
-                receive_frames(socket, motors.get_device_collection(), 100000);
+            int fast_state_frames = receive_frames(socket, motors.get_device_collection(), 100000);
             received = position_frames + fast_state_frames;
         } else if (command == "filter-relative") {
             if (argc != 5) {
@@ -550,14 +545,13 @@ int main(int argc, char** argv) {
 
             std::cout << "Sending position filter relative command: " << position_rad << " rad..."
                       << std::endl;
-            motors.position_filter_control_one(
-                0, openarm::hexmovr_motor::PositionType::RELATIVE, position_rad);
+            motors.position_filter_control_one(0, openarm::hexmovr_motor::PositionType::RELATIVE,
+                                               position_rad);
             int position_frames = receive_frames(socket, motors.get_device_collection(), 100000);
 
             std::this_thread::sleep_for(std::chrono::milliseconds(300));
             motors.read_fast_state_all();
-            int fast_state_frames =
-                receive_frames(socket, motors.get_device_collection(), 100000);
+            int fast_state_frames = receive_frames(socket, motors.get_device_collection(), 100000);
             received = position_frames + fast_state_frames;
         } else {
             print_usage(argv[0]);

@@ -1,7 +1,22 @@
-# OpenArm CAN Library
+# OpenArm CAN
 
-A C++ library for CAN communication with OpenArm robotic hardware, supporting Damiao motors over CAN/CAN-FD interfaces.
-This library is a part of [OpenArm](https://github.com/enactic/openarm/). See detailed setup guide and docs [here](https://docs.openarm.dev/software/can).
+`openarm_can` is the CAN communication library used by OpenArm robotic hardware.
+It provides:
+
+- a C++ API for SocketCAN;
+- support for Damiao and HexMovr motor families;
+- the `openarm-can-cli` configuration and diagnostics tool;
+- C++ examples for low-level motor access and the top-level OpenArm API;
+- optional experimental Python bindings.
+
+This repository is part of [OpenArm](https://github.com/enactic/openarm/).
+See the [OpenArm CAN documentation](https://docs.openarm.dev/software/can) for
+the broader software setup.
+
+> **Safety:** CAN commands can enable motors, release brakes, change motor
+> parameters, and command motion. Secure the robot, keep an emergency stop
+> available, and verify the CAN interface and motor IDs before sending control
+> commands.
 
 
 ## Quick Start
@@ -10,8 +25,10 @@ This library is a part of [OpenArm](https://github.com/enactic/openarm/). See de
 
 - Linux with SocketCAN support
 - CAN interface hardware
+- For source builds: CMake 3.22+, a C++17 compiler, and Ninja or Make
+- For the CLI target: `libcli11-dev` or an equivalent CLI11 installation
 
-### 1. Install
+### 1. Install a released package
 
 #### Ubuntu
 
@@ -64,9 +81,10 @@ sudo apt install -y \
      openarm-can-utils
    ```
 
-### 2. Setup CAN Interface
+### 2. Configure a CAN interface
 
-Configure your CAN interface using the provided script:
+Configure the interface before using the CLI or examples. The helper supports
+Classic CAN and CAN-FD:
 
 ```bash
 # CAN 2.0 (default)
@@ -76,7 +94,21 @@ openarm-can-configure-socketcan can0
 openarm-can-configure-socketcan can0 -fd
 ```
 
-### 3. CLI Tool
+For a manual Classic CAN setup:
+
+```bash
+sudo ip link set can0 down 2>/dev/null || true
+sudo ip link set can0 type can bitrate 1000000
+sudo ip link set can0 up
+```
+
+Check the interface state with:
+
+```bash
+ip -details link show can0
+```
+
+### 3. CLI diagnostics and configuration
 
 `openarm-can-cli` provides a command-line interface for motor configuration and diagnostics.
 
@@ -99,7 +131,32 @@ openarm-can-cli -i can0 monitor --id 1,2,3
 
 Run `openarm-can-cli -h` for full usage.
 
-### 4. C++ Library
+### 4. Build from source
+
+The standard CMake build produces the library, examples, motor sampling check,
+and CLI. Disable the CLI if CLI11 is not installed:
+
+```bash
+git clone https://github.com/enactic/openarm_can.git
+cd openarm_can
+
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+sudo cmake --install build
+```
+
+Without CLI11:
+
+```bash
+cmake -S . -B build \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DOPENARM_CAN_BUILD_CLI=OFF
+cmake --build build
+```
+
+See [dev/README.md](dev/README.md) for development and release instructions.
+
+### 5. C++ library
 
 ```cpp
 #include <openarm/can/socket/openarm.hpp>
@@ -117,7 +174,7 @@ openarm.enable_all();
 
 See [dev/README.md](dev/README.md) for how to build.
 
-### 4. Python (🚧 EXPERIMENTAL - TEMPORARY 🚧)
+### 6. Python (🚧 experimental)
 
 > [!WARNING]
 >
@@ -150,7 +207,7 @@ arm.init_arm_motors([oa.MotorType.DM4310], [0x01], [0x11])
 arm.enable_all()
 ```
 
-### Examples
+### 7. Examples
 
 - **C++**: `examples/demo.cpp` - Complete arm control demo
 - **HexMovr C++**: `examples/README-hexmovr.md` - HexMovr CAN debug and OpenArm API examples
@@ -158,7 +215,26 @@ arm.enable_all()
 
 ## For developers
 
-See [dev/README.md](dev/README.md).
+### Format and lint checks
+
+The CI formatting job is reproduced locally with:
+
+```bash
+python3 -m pip install pre-commit
+pre-commit run --show-diff-on-failure --color=always --all-files
+```
+
+The hooks include `clang-format`, `cmake-format`, `autopep8`, `shellcheck`,
+and `shfmt`. The first run may rewrite files; run the command again and verify
+the resulting diff before committing.
+
+### Repository layout
+
+- `include/` and `src/`: C++ library headers and implementation;
+- `setup/`: CLI, SocketCAN setup scripts, and sampling check;
+- `examples/`: C++ examples, including HexMovr diagnostics;
+- `python/`: experimental Python bindings;
+- `dev/`: build and release notes.
 
 ## Related links
 
